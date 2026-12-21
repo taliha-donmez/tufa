@@ -1,0 +1,14 @@
+{
+  "name": "tufa",
+  "version": "1.0.0",
+  "description": "TUFA — Arkadaşlarınla birbirini tufaya düşürdüğün gerçek zamanlı parti oyunu",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node tests/gameEngine.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
