@@ -30,17 +30,23 @@ test('Türkçe iyelik ve hal eklerini doğru çekimler', () => {
   assert.strictEqual(formatQuestion('{NAME_I} sinirlendiren', 'Ali'), "Ali'yi sinirlendiren");
 });
 
-test('Türkçe büyük/küçük harf ve noktalama normalizasyonu', () => {
+test('Türkçe büyük/küçük harf, şapka/nokta ve noktalama normalizasyonu', () => {
   assert.strictEqual(normalizeAnswer('İskender Kebap!'), normalizeAnswer('  iskender   kebap '));
   assert.strictEqual(normalizeAnswer('ISPANAK'), normalizeAnswer('ıspanak.'));
-  assert.strictEqual(normalizeAnswer('Mantı, yoğurtlu!'), normalizeAnswer('mantı yoğurtlu'));
+  assert.strictEqual(normalizeAnswer('Mantı, yoğurtlu!'), normalizeAnswer('manti yogurtlu'));
+  assert.strictEqual(normalizeAnswer('Döner'), normalizeAnswer('doner'));
+  assert.strictEqual(normalizeAnswer('Çay'), normalizeAnswer('cay'));
 });
 
-test('Hedef oyuncu önce yazdıysa aynı cevabı yazan blöfçüyü engeller', () => {
+test('Hedef oyuncu önce yazdıysa aynı cevabı yazan blöfçüyü engeller ve avatarları korur', () => {
   const engine = new GameEngine();
-  const c = engine.createRoom({ hostName: 'Ahmet', hostAvatar: '🦊', socketId: 's1' });
-  const j2 = engine.joinRoom({ code: c.room.code, name: 'Burak', avatar: '🐸', socketId: 's2' });
-  const j3 = engine.joinRoom({ code: c.room.code, name: 'Cem', avatar: '🐼', socketId: 's3' });
+  const c = engine.createRoom({ hostName: 'Ahmet', hostAvatar: 'detective', socketId: 's1' });
+  const j2 = engine.joinRoom({ code: c.room.code, name: 'Burak', avatar: 'octopus', socketId: 's2' });
+  const j3 = engine.joinRoom({ code: c.room.code, name: 'Cem', avatar: 'owl', socketId: 's3' });
+
+  assert.strictEqual(c.player.avatar, 'detective');
+  assert.strictEqual(j2.player.avatar, 'octopus');
+  assert.strictEqual(j3.player.avatar, 'owl');
 
   engine.updateSettings(c.room.code, c.player.id, { totalRounds: 5 });
   const start = engine.startGame(c.room.code, c.player.id);
@@ -53,17 +59,18 @@ test('Hedef oyuncu önce yazdıysa aynı cevabı yazan blöfçüyü engeller', (
   const rTarget = engine.submitAnswer(c.room.code, targetId, 'İskender Kebap');
   assert.strictEqual(rTarget.ok, true);
 
-  // Bluffer 1 tries to submit the exact same answer (different case & punctuation)
-  const rCollision = engine.submitAnswer(c.room.code, others[0], 'iskender kebap!');
+  // Bluffer 1 tries to submit the exact same answer (different case, Turkish dotless ı & punctuation)
+  const rCollision = engine.submitAnswer(c.room.code, others[0], 'ıskender kebap!');
   assert.strictEqual(rCollision.ok, false);
   assert.strictEqual(rCollision.code, 'MATCHES_REAL');
+  assert.ok(rCollision.message.includes('başka bir cevap yazınız'));
 
   // Bluffer 1 submits a valid bluff
   const rBluff1 = engine.submitAnswer(c.room.code, others[0], 'Mantı');
   assert.strictEqual(rBluff1.ok, true);
 
-  // Bluffer 2 tries to duplicate Bluffer 1's bluff
-  const rDup = engine.submitAnswer(c.room.code, others[1], 'mantı!');
+  // Bluffer 2 tries to duplicate Bluffer 1's bluff (without Turkish ı)
+  const rDup = engine.submitAnswer(c.room.code, others[1], 'manti!');
   assert.strictEqual(rDup.ok, false);
   assert.strictEqual(rDup.code, 'DUPLICATE_BLUFF');
 
@@ -101,7 +108,7 @@ test('Blöfçü önce yazıp hedef oyuncu sonradan aynı cevabı yazarsa blöfç
   assert.strictEqual(rTarget.timerExtended, true);
   assert.strictEqual(rTarget.allReady, false);
   assert.strictEqual(c.room.round.bluffs.has(others[0]), false);
-  assert.ok(c.room.round.collidedPlayers.get(others[0]).includes('gerçek cevabı'));
+  assert.ok(c.room.round.collidedPlayers.get(others[0]).includes('başka bir cevap yazınız'));
 
   // Bluffer 1 submits a new bluff -> now allReady!
   const rRetry = engine.submitAnswer(c.room.code, others[0], 'Pide');

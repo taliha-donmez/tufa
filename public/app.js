@@ -99,6 +99,7 @@
     votingRoleBanner: document.getElementById('voting-role-banner'),
     votingOptionsGrid: document.getElementById('voting-options-grid'),
     votingStatusChips: document.getElementById('voting-status-chips'),
+    targetRevealBtn: document.getElementById('target-reveal-btn'),
 
     // Reveal
     revealVerdictBanner: document.getElementById('reveal-verdict-banner'),
@@ -426,15 +427,24 @@
       els.submitAnswerBtn.disabled = false;
       if (!res || !res.ok) {
         sound.buzz();
-        els.writingAlert.innerHTML = `${ICONS.alert}<span>${escapeHtml(res?.message || 'Cevap gönderilemedi')}</span>`;
+        const msg = res?.message || 'Cevap gönderilemedi';
+        els.writingAlert.innerHTML = `${ICONS.alert}<span>${escapeHtml(msg)}</span>`;
         els.writingAlert.classList.remove('hidden');
         triggerShake(els.writingFormCard);
+        showToast(msg, 'error');
         els.answerInput.select();
         els.answerInput.focus();
         return;
       }
       sound.pop();
       els.writingAlert.classList.add('hidden');
+    });
+  });
+
+  els.targetRevealBtn.addEventListener('click', () => {
+    sound.pop();
+    socket.emit('round:revealNow', {}, (res) => {
+      if (!res?.ok) showToast(res?.message || 'Sonuçlar açılamadı', 'error');
     });
   });
 
@@ -602,10 +612,24 @@
     els.votingQuestionText.textContent = r.questionText;
 
     if (r.isTarget) {
-      els.votingRoleBanner.className = 'role-strip';
+      if (r.allVoted) {
+        els.votingRoleBanner.className = 'role-strip role-target';
+        els.votingRoleBanner.innerHTML = `
+          ${ICONS.check}
+          <div><strong>Herkes oy verdi.</strong> Şıkları incelediysen aşağıdan sonuçları açabilirsin (süre bitince otomatik açılır).</div>
+        `;
+      } else {
+        els.votingRoleBanner.className = 'role-strip';
+        els.votingRoleBanner.innerHTML = `
+          ${ICONS.eye}
+          <div><strong>İzleme modu.</strong> Arkadaşların senin gerçek cevabını bulmaya çalışıyor. Şıkları aşağıdan takip edebilirsin.</div>
+        `;
+      }
+    } else if (r.allVoted) {
+      els.votingRoleBanner.className = 'role-strip role-target';
       els.votingRoleBanner.innerHTML = `
-        ${ICONS.eye}
-        <div><strong>İzleme modu.</strong> Arkadaşların senin gerçek cevabını bulmaya çalışıyor.</div>
+        ${ICONS.check}
+        <div><strong>Herkes oy verdi.</strong> ${escapeHtml(r.targetName)} şıkları inceliyor, sonuçlar birazdan açılacak.</div>
       `;
     } else if (r.myVoteOptionId) {
       els.votingRoleBanner.className = 'role-strip role-target';
@@ -620,6 +644,9 @@
         <div><strong>Gerçeği bul.</strong> ${escapeHtml(r.targetName)} tarafından yazılan gerçek cevabı seç, arkadaşlarının yalanına düşme.</div>
       `;
     }
+
+    const canRevealNow = Boolean(r.allVoted) && (r.isTarget || state.isHost);
+    els.targetRevealBtn.classList.toggle('hidden', !canRevealNow);
 
     els.votingOptionsGrid.innerHTML = r.options
       .map((opt, idx) => {
@@ -901,7 +928,8 @@
 
   socket.on('round:answerRejected', ({ message }) => {
     sound.buzz();
-    els.writingAlert.innerHTML = `${ICONS.alert}<span>${escapeHtml(message)}</span>`;
+    const msg = message || 'Doğru cevabı yazdınız. Lütfen başka bir cevap yazınız';
+    els.writingAlert.innerHTML = `${ICONS.alert}<span>${escapeHtml(msg)}</span>`;
     els.writingAlert.classList.remove('hidden');
     els.answerForm.classList.remove('hidden');
     els.writingLockedBox.classList.add('hidden');
@@ -909,7 +937,7 @@
     els.answerCharCount.textContent = '0/80';
     triggerShake(els.writingFormCard);
     els.answerInput.focus();
-    showToast('Gerçek cevabı tutturmuşsun, yeni bir yalan yaz', 'error');
+    showToast(msg, 'error');
   });
 
   socket.on('room:kicked', ({ message }) => {

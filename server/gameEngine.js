@@ -348,6 +348,7 @@ class GameEngine {
       bluffs: new Map(), // playerId -> { text, norm }
       collidedPlayers: new Map(), // playerId -> notice string
       graceExtended: false,
+      allVoted: false,
       options: [], // populated at voting phase
       votes: new Map(), // voterId -> optionId
       revealSummary: null,
@@ -398,7 +399,7 @@ class GameEngine {
           round.bluffs.delete(blufferId);
           round.collidedPlayers.set(
             blufferId,
-            `${round.targetName} ile aynı gerçek cevabı yazmışsın. Bu cevabı kullanamazsın, başka bir yalan yaz`
+            'Doğru cevabı yazdınız. Lütfen başka bir cevap yazınız'
           );
           affectedPlayerIds.push(blufferId);
         }
@@ -435,7 +436,7 @@ class GameEngine {
       return {
         ok: false,
         code: 'MATCHES_REAL',
-        message: 'Gerçek cevabı yazdın. Sistem buna izin vermiyor, başka bir yalan uydur',
+        message: 'Doğru cevabı yazdınız. Lütfen başka bir cevap yazınız',
       };
     }
 
@@ -445,7 +446,7 @@ class GameEngine {
         return {
           ok: false,
           code: 'DUPLICATE_BLUFF',
-          message: 'Bu yalanı başka biri zaten yazdı, farklı bir şey uydur',
+          message: 'Bu cevabı başka bir oyuncu zaten yazdı. Lütfen başka bir cevap yazınız',
         };
       }
     }
@@ -544,6 +545,7 @@ class GameEngine {
 
     round.options = shuffle(options);
     round.votes = new Map();
+    round.allVoted = false;
     room.phase = 'voting';
     room.phaseEndsAt = Date.now() + room.settings.voteSeconds * 1000;
 
@@ -585,6 +587,9 @@ class GameEngine {
       (p) => p.id !== round.targetId && (p.connected || p.isBot)
     );
     const allVoted = eligibleVoters.every((p) => round.votes.has(p.id));
+    if (allVoted) {
+      round.allVoted = true;
+    }
 
     return { ok: true, allVoted, room };
   }
@@ -848,6 +853,7 @@ class GameEngine {
         targetAvatar: r.targetAvatar,
         questionText: r.questionText,
         isTarget,
+        allVoted: Boolean(r.allVoted),
         myVoteOptionId: r.votes.get(viewerId) || null,
         votedIds: Array.from(r.votes.keys()),
         // Never leak isReal or other authors during voting! Only tell viewer which card is their own bluff.

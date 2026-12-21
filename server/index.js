@@ -160,13 +160,38 @@ function submitBotAnswer(code, botId) {
   }
 }
 
+function handleAllVoted(room) {
+  if (!room || room.phase !== 'voting' || !room.round) return;
+  const target = room.players.find((p) => p.id === room.round.targetId);
+
+  if (target && !target.isBot && target.connected) {
+    // Let the target player comfortably read all options and open results when ready (15s auto-fallback)
+    room.phaseEndsAt = Date.now() + 15000;
+    schedulePhaseTimer(room);
+    broadcastRoomState(room);
+    return;
+  }
+
+  // Brief pause so voters see their locked choice before reveal
+  clearRoomTimers(room.code);
+  broadcastRoomState(room);
+  const bucket = getOrCreateTimerBucket(room.code);
+  bucket.phaseTimer = setTimeout(() => {
+    const currentRoom = engine.getRoom(room.code);
+    if (!currentRoom || currentRoom.phase !== 'voting') return;
+    engine.beginRevealPhase(currentRoom.code);
+    clearRoomTimers(currentRoom.code);
+    broadcastRoomState(currentRoom);
+  }, 1200);
+}
+
 function scheduleBotsForVoting(room) {
   if (!room || room.phase !== 'voting' || !room.round) return;
   const bucket = getOrCreateTimerBucket(room.code);
 
   const botVoters = room.players.filter((p) => p.isBot && p.id !== room.round.targetId);
   botVoters.forEach((bot, idx) => {
-    const delay = 1300 + idx * 800 + Math.floor(Math.random() * 1000);
+    const delay = 3200 + idx * 1800 + Math.floor(Math.random() * 1200);
     const t = setTimeout(() => {
       const currentRoom = engine.getRoom(room.code);
       if (!currentRoom || currentRoom.phase !== 'voting') return;
@@ -175,9 +200,7 @@ function scheduleBotsForVoting(room) {
       const res = engine.submitVote(currentRoom.code, bot.id, optionId);
       if (res.ok) {
         if (res.allVoted) {
-          engine.beginRevealPhase(currentRoom.code);
-          clearRoomTimers(currentRoom.code);
-          broadcastRoomState(currentRoom);
+          handleAllVoted(currentRoom);
         } else {
           broadcastRoomState(currentRoom);
         }
@@ -335,12 +358,28 @@ io.on('connection', (socket) => {
     cb({ ok: true });
 
     if (res.allVoted) {
-      engine.beginRevealPhase(roomCode);
-      clearRoomTimers(roomCode);
-      broadcastRoomState(res.room);
+      handleAllVoted(res.room);
     } else {
       broadcastRoomState(res.room);
     }
+  });
+
+  socket.on('round:revealNow', (_payload, cb = () => {}) => {
+    const { roomCode, playerId } = socket.data;
+    const room = engine.getRoom(roomCode);
+    if (!room || room.phase !== 'voting' || !room.round) {
+      return cb({ ok: false, message: 'Şu an oylama aşamasında değiliz.' });
+    }
+    if (!room.round.allVoted) {
+      return cb({ ok: false, message: 'Henüz tüm oyuncular oy vermedi.' });
+    }
+    if (playerId !== room.round.targetId && playerId !== room.hostId) {
+      return cb({ ok: false, message: 'Sonuçları sadece hedef oyuncu veya kurucu açabilir.' });
+    }
+    engine.beginRevealPhase(roomCode);
+    clearRoomTimers(roomCode);
+    cb({ ok: true });
+    broadcastRoomState(room);
   });
 
   socket.on('round:next', (_payload, cb = () => {}) => {

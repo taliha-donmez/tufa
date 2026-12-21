@@ -93,11 +93,17 @@ function formatQuestion(template, rawName) {
 
 /**
  * Normalizes Turkish answers for collision detection so
- * "İskender Kebap!", "iskender kebap" and "  İSKENDER  kebap " match.
+ * "İskender Kebap!", "ıskender kebap", "mantı" and "manti" all match.
  */
 function normalizeAnswer(text) {
   return toTurkishLower(text)
     .normalize('NFKC')
+    .replace(/ı/g, 'i')
+    .replace(/ğ/g, 'g')
+    .replace(/ş/g, 's')
+    .replace(/ö/g, 'o')
+    .replace(/ü/g, 'u')
+    .replace(/ç/g, 'c')
     .replace(/['’"`.,!?;:()\[\]{}\-_\/\\]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
