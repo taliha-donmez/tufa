@@ -1,4 +1,5 @@
-// Yerel geliştirme (localhost) veya tek başına Render yayını için boş bırak ('').
-// Arayüzü Vercel'e koyduğunda buraya Render sunucu adresini yaz (sonda / olmadan):
-// Örnek: window.TUFA_SERVER_URL = 'https://tufa-server.onrender.com';
-window.TUFA_SERVER_URL = '';
+// Yerel geliştirmede (localhost) kendi sunucuna, canlı yayında (Vercel/Render) Render sunucusuna bağlanır.
+window.TUFA_SERVER_URL =
+  window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? ''
+    : 'https://tufa.onrender.com';
