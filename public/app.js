@@ -100,7 +100,6 @@
     votingRoleBanner: document.getElementById('voting-role-banner'),
     votingOptionsGrid: document.getElementById('voting-options-grid'),
     votingStatusChips: document.getElementById('voting-status-chips'),
-    targetRevealBtn: document.getElementById('target-reveal-btn'),
 
     // Reveal
     revealVerdictBanner: document.getElementById('reveal-verdict-banner'),
@@ -447,13 +446,6 @@
     });
   });
 
-  els.targetRevealBtn.addEventListener('click', () => {
-    sound.pop();
-    socket.emit('round:revealNow', {}, (res) => {
-      if (!res?.ok) showToast(res?.message || 'Sonuçlar açılamadı', 'error');
-    });
-  });
-
   // --- Reveal / Scoreboard / Finish Handlers ---
   function advanceRound() {
     sound.pop();
@@ -625,20 +617,20 @@
         els.votingRoleBanner.className = 'role-strip role-target';
         els.votingRoleBanner.innerHTML = `
           ${ICONS.check}
-          <div><strong>Herkes oy verdi.</strong> Şıkları incelediysen aşağıdan sonuçları açabilirsin (süre bitince otomatik açılır).</div>
+          <div><strong>Herkes oy verdi.</strong> Sonuçlar açılıyor...</div>
         `;
       } else {
         els.votingRoleBanner.className = 'role-strip';
         els.votingRoleBanner.innerHTML = `
           ${ICONS.eye}
-          <div><strong>İzleme modu.</strong> Arkadaşların senin gerçek cevabını bulmaya çalışıyor. Şıkları aşağıdan takip edebilirsin.</div>
+          <div><strong>İzleme modu.</strong> Arkadaşların senin gerçek cevabını bulmaya çalışıyor.</div>
         `;
       }
     } else if (r.allVoted) {
       els.votingRoleBanner.className = 'role-strip role-target';
       els.votingRoleBanner.innerHTML = `
         ${ICONS.check}
-        <div><strong>Herkes oy verdi.</strong> ${escapeHtml(r.targetName)} şıkları inceliyor, sonuçlar birazdan açılacak.</div>
+        <div><strong>Herkes oy verdi.</strong> Sonuçlar açılıyor...</div>
       `;
     } else if (r.myVoteOptionId) {
       els.votingRoleBanner.className = 'role-strip role-target';
@@ -653,9 +645,6 @@
         <div><strong>Gerçeği bul.</strong> ${escapeHtml(r.targetName)} tarafından yazılan gerçek cevabı seç, arkadaşlarının yalanına düşme.</div>
       `;
     }
-
-    const canRevealNow = Boolean(r.allVoted) && (r.isTarget || state.isHost);
-    els.targetRevealBtn.classList.toggle('hidden', !canRevealNow);
 
     const oddCount = r.options.length % 2 === 1;
     els.votingOptionsGrid.innerHTML = r.options

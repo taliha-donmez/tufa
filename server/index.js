@@ -162,17 +162,8 @@ function submitBotAnswer(code, botId) {
 
 function handleAllVoted(room) {
   if (!room || room.phase !== 'voting' || !room.round) return;
-  const target = room.players.find((p) => p.id === room.round.targetId);
 
-  if (target && !target.isBot && target.connected) {
-    // Let the target player comfortably read all options and open results when ready (15s auto-fallback)
-    room.phaseEndsAt = Date.now() + 15000;
-    schedulePhaseTimer(room);
-    broadcastRoomState(room);
-    return;
-  }
-
-  // Brief pause so voters see their locked choice before reveal
+  // Brief pause so everyone (including target player) sees all votes lock in, then auto-open results
   clearRoomTimers(room.code);
   broadcastRoomState(room);
   const bucket = getOrCreateTimerBucket(room.code);
@@ -182,7 +173,7 @@ function handleAllVoted(room) {
     engine.beginRevealPhase(currentRoom.code);
     clearRoomTimers(currentRoom.code);
     broadcastRoomState(currentRoom);
-  }, 1200);
+  }, 1400);
 }
 
 function scheduleBotsForVoting(room) {

@@ -42,119 +42,58 @@
   <main class="app-shell">
     <!-- HOME SCREEN -->
     <section class="screen" id="screen-home">
-      <div class="home-split">
-        <div class="home-left">
+      <div class="home-center">
+        <div class="home-head">
           <h1 class="hero-headline">Arkadaşlarını tufaya düşür, gerçeği yakala</h1>
           <p class="hero-sub">
             Her turda gruptan bir kişi hakkında soru açılır. O gerçek cevabı yazar, diğerleri aynı anda inandırıcı yalanlar uydurur.
           </p>
-
-          <div class="panel home-form-panel">
-            <div class="field-group">
-              <label class="field-label" for="player-name-input">Takma adın</label>
-              <input
-                id="player-name-input"
-                class="text-input"
-                type="text"
-                maxlength="18"
-                placeholder="Adını yaz"
-                autocomplete="nickname"
-              />
-            </div>
-
-            <div class="field-group">
-              <div class="field-label-row">
-                <span class="field-label">Avatarını seç</span>
-                <span class="avatar-selected-name" id="avatar-selected-name"></span>
-              </div>
-              <div class="avatar-grid" id="avatar-picker"></div>
-            </div>
-
-            <div class="home-actions">
-              <button class="btn btn-accent btn-block" id="create-room-btn" type="button">
-                Yeni oda kur
-              </button>
-
-              <div class="divider"><span>veya kodla katıl</span></div>
-
-              <form class="join-row" id="join-room-form">
-                <input
-                  id="room-code-input"
-                  class="text-input code-input"
-                  type="text"
-                  maxlength="4"
-                  placeholder="ABCD"
-                  autocomplete="off"
-                  spellcheck="false"
-                />
-                <button class="btn btn-secondary" id="join-room-btn" type="submit">
-                  Odaya katıl
-                </button>
-              </form>
-            </div>
-          </div>
         </div>
 
-        <!-- Tactile cream-paper tabletop preview -->
-        <aside class="home-preview" aria-label="Örnek TUFA turu">
-          <div class="preview-board">
-            <div class="preview-top">
-              <span class="mono-meta">Soru 03 / 10</span>
-              <span class="mono-meta">Hedef: Ece</span>
-            </div>
-
-            <div class="paper-card preview-question-card">
-              <span class="paper-meta">Soru kartı</span>
-              <div class="preview-question">
-                Ece'nin gece 02:00'de buzdolabını açınca ilk aradığı şey nedir?
-              </div>
-            </div>
-
-            <div class="preview-cards">
-              <div class="paper-card preview-card has-stamp">
-                <span class="ink-stamp stamp-tufa" aria-hidden="true">TUFA</span>
-                <div class="preview-card-head">
-                  <span class="paper-index">01</span>
-                  <span class="paper-tag paper-tag-tufa">+1000 puan</span>
-                </div>
-                <div class="preview-card-text">dünden kalan pizza</div>
-                <div class="preview-card-foot">
-                  <span>Yazan: Mert</span>
-                  <span class="preview-voters">Kaan ve Selin düştü</span>
-                </div>
-              </div>
-
-              <div class="paper-card preview-card is-real-paper has-stamp">
-                <span class="ink-stamp stamp-real" aria-hidden="true">GERÇEK</span>
-                <div class="preview-card-head">
-                  <span class="paper-index">02</span>
-                  <span class="paper-tag paper-tag-real">Doğru cevap</span>
-                </div>
-                <div class="preview-card-text">soğuk su</div>
-                <div class="preview-card-foot">
-                  <span>Yazan: Ece</span>
-                  <span class="preview-voters">Deniz bildi</span>
-                </div>
-              </div>
-
-              <div class="paper-card preview-card">
-                <div class="preview-card-head">
-                  <span class="paper-index">03</span>
-                  <span class="paper-tag">Blöf</span>
-                </div>
-                <div class="preview-card-text">çikolatalı süt</div>
-                <div class="preview-card-foot">
-                  <span>Yazan: Kaan</span>
-                  <span>Kimse seçmedi</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="preview-foot-note">
-              Doğruyu yazanı sistem engeller, tüm cevaplar küçük harfe çevrilir. Doğruya +1000, her tufaya +500 puan.
-            </div>
+        <div class="panel home-form-panel">
+          <div class="field-group">
+            <label class="field-label" for="player-name-input">Takma adın</label>
+            <input
+              id="player-name-input"
+              class="text-input"
+              type="text"
+              maxlength="18"
+              placeholder="Adını yaz"
+              autocomplete="nickname"
+            />
           </div>
-        </aside>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">Avatarını seç</span>
+              <span class="avatar-selected-name" id="avatar-selected-name"></span>
+            </div>
+            <div class="avatar-grid" id="avatar-picker"></div>
+          </div>
+
+          <div class="home-actions">
+            <button class="btn btn-accent btn-block" id="create-room-btn" type="button">
+              Yeni oda kur
+            </button>
+
+            <div class="divider"><span>veya kodla katıl</span></div>
+
+            <form class="join-row" id="join-room-form">
+              <input
+                id="room-code-input"
+                class="text-input code-input"
+                type="text"
+                maxlength="4"
+                placeholder="ABCD"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button class="btn btn-secondary" id="join-room-btn" type="submit">
+                Odaya katıl
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -321,10 +260,6 @@
           <div class="role-strip" id="voting-role-banner"></div>
 
           <div class="options-grid" id="voting-options-grid"></div>
-
-          <button class="btn btn-accent btn-block hidden" id="target-reveal-btn" type="button">
-            Sonuçları aç
-          </button>
         </div>
 
         <aside class="panel play-side">

@@ -389,30 +389,33 @@ input:focus-visible {
   user-select: none;
 }
 
-/* Home split layout */
-.home-split {
-  display: grid;
-  grid-template-columns: minmax(0, 448px) minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-  min-height: calc(100vh - 152px);
+/* Home centered focused layout */
+.home-center {
+  max-width: 460px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 12px;
+}
+
+.home-head {
+  text-align: center;
 }
 
 .hero-headline {
   font-family: var(--font-display);
-  font-size: 44px;
+  font-size: 40px;
   font-weight: 500;
-  line-height: 1.06;
+  line-height: 1.08;
   letter-spacing: -0.025em;
   color: var(--text);
 }
 
 .hero-sub {
-  margin-top: 16px;
-  font-size: 16px;
+  margin: 12px auto 0;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--text-secondary);
-  max-width: 420px;
+  max-width: 400px;
 }
 
 .home-form-panel {
