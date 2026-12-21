@@ -2,19 +2,7 @@
   const SERVER_URL = String(window.TUFA_SERVER_URL || '').trim().replace(/\/$/, '');
   const socket = SERVER_URL ? io(SERVER_URL) : io();
   const sound = window.TufaSound;
-
-  const TOKEN_SWATCHES = [
-    { id: 'amber', label: 'Kehribar', color: '#e6a825' },
-    { id: 'terracotta', label: 'Kiremit', color: '#d97257' },
-    { id: 'sage', label: 'Adaçayı', color: '#5bb88c' },
-    { id: 'slate', label: 'Arduvaz', color: '#7ba6d6' },
-    { id: 'ochre', label: 'Aşı boyası', color: '#c99b52' },
-    { id: 'plum', label: 'Mürdüm', color: '#bd7db5' },
-    { id: 'teal', label: 'Deniz', color: '#5cb3b9' },
-    { id: 'sand', label: 'Kum', color: '#c4baaa' },
-  ];
-
-  const VALID_TOKEN_IDS = new Set(TOKEN_SWATCHES.map((s) => s.id));
+  const avatars = window.TufaAvatars;
 
   // Crisp inline Lucide icons (16px, stroke 1.5, currentColor)
   const ICONS = {
@@ -45,7 +33,7 @@
   const savedAvatar = localStorage.getItem('tufa_avatar');
   const appState = {
     roomState: null,
-    selectedAvatar: VALID_TOKEN_IDS.has(savedAvatar) ? savedAvatar : 'amber',
+    selectedAvatar: avatars.has(savedAvatar) ? savedAvatar : 'fox',
     clockOffsetMs: 0,
     phaseDurationMs: 45000,
     lastPhaseKey: null,
@@ -70,7 +58,7 @@
 
     // Home
     nameInput: document.getElementById('player-name-input'),
-    tokenPreview: document.getElementById('token-preview'),
+    avatarSelectedName: document.getElementById('avatar-selected-name'),
     avatarPicker: document.getElementById('avatar-picker'),
     createRoomBtn: document.getElementById('create-room-btn'),
     joinRoomForm: document.getElementById('join-room-form'),
@@ -145,15 +133,8 @@
     return String(n).padStart(2, '0');
   }
 
-  function getInitial(name) {
-    const clean = String(name || 'T').trim();
-    return clean ? clean.charAt(0).toLocaleUpperCase('tr-TR') : 'T';
-  }
-
-  function renderToken(name, avatarId, size = '') {
-    const tokenKey = VALID_TOKEN_IDS.has(avatarId) ? avatarId : 'amber';
-    const sizeClass = size ? `token-${size}` : '';
-    return `<span class="token token-${tokenKey} ${sizeClass}" aria-hidden="true">${escapeHtml(getInitial(name))}</span>`;
+  function renderAvatar(avatarId, size = 'md') {
+    return avatars.render(avatarId, size);
   }
 
   function showToast(message, type = 'info') {
@@ -197,7 +178,7 @@
     node.classList.add('shake');
   }
 
-  // --- Confetti (restrained warm palette) ---
+  // --- Confetti ---
   const confettiCanvas = document.getElementById('confetti-canvas');
   const confettiCtx = confettiCanvas.getContext('2d');
   let confettiPieces = [];
@@ -211,7 +192,7 @@
   resizeConfetti();
 
   function launchConfetti(count = 48) {
-    const colors = ['#e6a825', '#efe9de', '#4cc38a', '#d97257', '#aaa398'];
+    const colors = ['#e6a825', '#f3ece0', '#4cc38a', '#d97257', '#aaa398'];
     for (let i = 0; i < count; i++) {
       confettiPieces.push({
         x: Math.random() * confettiCanvas.width,
@@ -253,31 +234,33 @@
     }
   }
 
-  // --- Token Picker ---
-  function renderTokenPicker() {
-    const previewName = els.nameInput.value.trim() || 'T';
-    els.tokenPreview.innerHTML = renderToken(previewName, appState.selectedAvatar, 'sm');
-    els.avatarPicker.innerHTML = TOKEN_SWATCHES.map(
-      (sw) => `
+  // --- Avatar Picker ---
+  function renderAvatarPicker() {
+    const current = avatars.get(appState.selectedAvatar);
+    els.avatarSelectedName.textContent = current.label;
+    els.avatarPicker.innerHTML = avatars.list
+      .map(
+        (av) => `
       <button
         type="button"
-        class="swatch-btn ${sw.id === appState.selectedAvatar ? 'selected' : ''}"
-        data-avatar="${sw.id}"
-        aria-label="${sw.label}"
-        title="${sw.label}"
+        class="avatar-choice ${av.id === appState.selectedAvatar ? 'selected' : ''}"
+        data-avatar="${av.id}"
+        aria-label="${av.label}"
+        title="${av.label}"
       >
-        <span class="swatch-dot" style="background-color: ${sw.color}"></span>
+        ${avatars.render(av.id, 'md')}
       </button>`
-    ).join('');
+      )
+      .join('');
   }
 
   els.avatarPicker.addEventListener('click', (e) => {
-    const btn = e.target.closest('.swatch-btn');
+    const btn = e.target.closest('.avatar-choice');
     if (!btn) return;
     appState.selectedAvatar = btn.dataset.avatar;
     localStorage.setItem('tufa_avatar', appState.selectedAvatar);
     sound.pop();
-    renderTokenPicker();
+    renderAvatarPicker();
   });
 
   // --- Sound Toggle ---
@@ -294,10 +277,6 @@
   // --- Home Handlers ---
   const savedName = localStorage.getItem('tufa_name');
   if (savedName) els.nameInput.value = savedName;
-
-  els.nameInput.addEventListener('input', () => {
-    renderTokenPicker();
-  });
 
   const urlParams = new URLSearchParams(window.location.search);
   const inviteCode = urlParams.get('oda');
@@ -517,7 +496,7 @@
         return `
           <div class="player-row ${isSelf ? 'is-self' : ''} ${!p.connected && !p.isBot ? 'disconnected' : ''}">
             <div class="player-ident">
-              ${renderToken(p.name, p.avatar)}
+              ${renderAvatar(p.avatar, 'md')}
               <div class="player-name">${escapeHtml(p.name)}</div>
             </div>
             <div class="player-badges">
@@ -560,7 +539,7 @@
 
   function renderWriting(state, isNewPhase) {
     const r = state.round;
-    els.writingTargetPill.innerHTML = `${renderToken(r.targetName, r.targetAvatar, 'sm')} <span>Soru hedefi: ${escapeHtml(r.targetName)}</span>`;
+    els.writingTargetPill.innerHTML = `${renderAvatar(r.targetAvatar, 'sm')} <span>Soru hedefi: ${escapeHtml(r.targetName)}</span>`;
     els.writingQuestionText.textContent = r.questionText;
 
     if (r.isTarget) {
@@ -607,7 +586,7 @@
         return `
           <div class="status-row ${done ? 'done' : ''}">
             <div class="status-row-left">
-              ${renderToken(p.name, p.avatar, 'sm')}
+              ${renderAvatar(p.avatar, 'sm')}
               <span>${escapeHtml(p.name)}</span>
             </div>
             <span class="status-dot ${done ? 'dot-positive' : ''}" title="${done ? 'Hazır' : 'Yazıyor'}"></span>
@@ -619,7 +598,7 @@
 
   function renderVoting(state) {
     const r = state.round;
-    els.votingTargetPill.innerHTML = `${renderToken(r.targetName, r.targetAvatar, 'sm')} <span>${escapeHtml(r.targetName)} hakkında</span>`;
+    els.votingTargetPill.innerHTML = `${renderAvatar(r.targetAvatar, 'sm')} <span>${escapeHtml(r.targetName)} hakkında</span>`;
     els.votingQuestionText.textContent = r.questionText;
 
     if (r.isTarget) {
@@ -654,9 +633,9 @@
             ${disabled ? 'disabled' : ''}
           >
             <div class="option-card-head">
-              <span class="card-index">${pad2(idx + 1)}</span>
-              ${opt.isMine ? '<span class="status-tag tag-muted">Senin kartın</span>' : ''}
-              ${isSelected ? '<span class="status-tag tag-accent">Seçimin</span>' : ''}
+              <span class="paper-index">${pad2(idx + 1)}</span>
+              ${opt.isMine ? '<span class="paper-tag">Senin kartın</span>' : ''}
+              ${isSelected ? '<span class="paper-tag paper-tag-real">Seçimin</span>' : ''}
             </div>
             <span class="option-text">${escapeHtml(opt.text)}</span>
             ${opt.isMine ? '<span class="option-note">Kendi yalanın seçilemez</span>' : ''}
@@ -685,7 +664,7 @@
         return `
           <div class="status-row ${done ? 'done' : ''}">
             <div class="status-row-left">
-              ${renderToken(p.name, p.avatar, 'sm')}
+              ${renderAvatar(p.avatar, 'sm')}
               <span>${escapeHtml(p.name)}</span>
             </div>
             <span class="status-dot ${done ? 'dot-positive' : ''}" title="${done ? 'Oy verdi' : 'Düşünüyor'}"></span>
@@ -706,7 +685,10 @@
           <div class="verdict-title">${escapeHtml(v.headline)}</div>
           <div class="verdict-detail">${escapeHtml(v.detail)}</div>
         </div>
-        ${v.totalRoundPoints > 0 ? `<div class="verdict-points">+${v.totalRoundPoints} puan</div>` : ''}
+        <div class="verdict-right">
+          ${v.outcome === 'tufalandin' ? '<span class="stamp-verdict" aria-hidden="true">TUFALANDIN</span>' : ''}
+          ${v.totalRoundPoints > 0 ? `<div class="verdict-points">+${v.totalRoundPoints} puan</div>` : ''}
+        </div>
       `;
 
       if (v.fooledNames && v.fooledNames.length > 0) {
@@ -735,32 +717,39 @@
     els.revealOptionsList.innerHTML = r.options
       .map((opt, idx) => {
         const hasVictims = !opt.isReal && opt.voters.length > 0;
-        const badgeHtml = opt.isReal
-          ? '<span class="status-tag tag-real">Gerçek cevap</span>'
+        const stampHtml = opt.isReal
+          ? '<span class="ink-stamp stamp-real" aria-hidden="true">GERÇEK</span>'
           : hasVictims
-          ? `<span class="status-tag tag-tufa">Tufa +${opt.voters.length * 500}</span>`
-          : '<span class="status-tag tag-muted">Blöf</span>';
+          ? '<span class="ink-stamp stamp-tufa" aria-hidden="true">TUFA</span>'
+          : '';
+
+        const tagHtml = opt.isReal
+          ? '<span class="paper-tag paper-tag-real">Doğru cevap</span>'
+          : hasVictims
+          ? `<span class="paper-tag paper-tag-tufa">+${opt.voters.length * 500} puan</span>`
+          : '<span class="paper-tag">Blöf</span>';
 
         const voterHtml =
           opt.voters.length > 0
             ? opt.voters
                 .map(
                   (voter) =>
-                    `<span class="voter-tag">${renderToken(voter.name, voter.avatar, 'sm')} ${escapeHtml(voter.name)}</span>`
+                    `<span class="voter-tag">${renderAvatar(voter.avatar, 'sm')} ${escapeHtml(voter.name)}</span>`
                 )
                 .join('')
-            : '<span class="mono-meta">Kimse seçmedi</span>';
+            : '<span class="paper-index">Kimse seçmedi</span>';
 
         return `
-          <div class="reveal-card ${opt.isReal ? 'is-real' : ''} ${hasVictims ? 'has-victims' : ''}">
+          <div class="paper-card reveal-card ${opt.isReal ? 'is-real' : ''} ${hasVictims ? 'has-victims' : ''}">
+            ${stampHtml}
             <div class="reveal-card-top">
-              <span class="card-index">${pad2(idx + 1)}</span>
-              ${badgeHtml}
+              <span class="paper-index">${pad2(idx + 1)}</span>
+              ${tagHtml}
             </div>
             <div class="reveal-answer-text">${escapeHtml(opt.text)}</div>
             <div class="reveal-card-meta">
               <span class="author-inline">
-                ${renderToken(opt.authorName, opt.authorAvatar, 'sm')}
+                ${renderAvatar(opt.authorAvatar, 'sm')}
                 <span>Yazan: ${escapeHtml(opt.authorName)}</span>
               </span>
               <div class="voter-pills">${voterHtml}</div>
@@ -795,7 +784,7 @@
       <div class="podium-slot place-${idx + 1}">
         <span class="podium-rank">${pad2(idx + 1)}. sıra</span>
         <div class="podium-person">
-          ${renderToken(p.name, p.avatar)}
+          ${renderAvatar(p.avatar, 'md')}
           <span class="podium-name">${escapeHtml(p.name)}</span>
         </div>
         <div class="podium-score">${p.score} puan</div>
@@ -812,7 +801,7 @@
           <span>${escapeHtml(a.title)}</span>
         </div>
         <div class="award-winner">
-          ${renderToken(a.playerName, a.playerAvatar, 'sm')}
+          ${renderAvatar(a.playerAvatar, 'sm')}
           <span>${escapeHtml(a.playerName)}</span>
         </div>
         <div class="award-desc">${escapeHtml(a.desc)}</div>
@@ -834,7 +823,7 @@
           <div class="score-row ${p.id === selfId ? 'is-self' : ''}">
             <div class="score-left">
               <span class="rank-num">${pad2(idx + 1)}</span>
-              ${renderToken(p.name, p.avatar, 'sm')}
+              ${renderAvatar(p.avatar, 'sm')}
               <span class="player-name">${escapeHtml(p.name)}</span>
             </div>
             <div class="score-right">
@@ -876,7 +865,7 @@
     if (state.phase === 'finished') renderFinished(state, isNewPhase);
   }
 
-  // --- Live Countdown Loop (transform: scaleX) ---
+  // --- Live Countdown Loop ---
   setInterval(() => {
     const state = appState.roomState;
     if (!state || !state.phaseEndsAt) return;
@@ -944,7 +933,7 @@
     }
   });
 
-  renderTokenPicker();
+  renderAvatarPicker();
   fetch(`${SERVER_URL}/api/meta`)
     .then((r) => r.json())
     .then((meta) => {

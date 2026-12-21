@@ -64,14 +64,14 @@
 
             <div class="field-group">
               <div class="field-label-row">
-                <span class="field-label">Masa rengi</span>
-                <span class="token-preview-wrap" id="token-preview"></span>
+                <span class="field-label">Avatarını seç</span>
+                <span class="avatar-selected-name" id="avatar-selected-name"></span>
               </div>
               <div class="avatar-grid" id="avatar-picker"></div>
             </div>
 
             <div class="home-actions">
-              <button class="btn btn-primary btn-block" id="create-room-btn" type="button">
+              <button class="btn btn-accent btn-block" id="create-room-btn" type="button">
                 Yeni oda kur
               </button>
 
@@ -95,7 +95,7 @@
           </div>
         </div>
 
-        <!-- Product preview moment: a real TUFA round on the table -->
+        <!-- Tactile cream-paper tabletop preview -->
         <aside class="home-preview" aria-label="Örnek TUFA turu">
           <div class="preview-board">
             <div class="preview-top">
@@ -103,79 +103,58 @@
               <span class="mono-meta">Hedef: Ece</span>
             </div>
 
-            <div class="preview-question">
-              Ece'nin gece 02:00'de buzdolabını açınca ilk aradığı şey nedir?
+            <div class="paper-card preview-question-card">
+              <span class="paper-meta">Soru kartı</span>
+              <div class="preview-question">
+                Ece'nin gece 02:00'de buzdolabını açınca ilk aradığı şey nedir?
+              </div>
             </div>
 
             <div class="preview-cards">
-              <div class="preview-card is-tufa">
+              <div class="paper-card preview-card has-stamp">
+                <span class="ink-stamp stamp-tufa" aria-hidden="true">TUFA</span>
                 <div class="preview-card-head">
-                  <span class="card-index">01</span>
-                  <span class="status-tag tag-tufa">Tufa +1000</span>
+                  <span class="paper-index">01</span>
+                  <span class="paper-tag paper-tag-tufa">+1000 puan</span>
                 </div>
                 <div class="preview-card-text">dünden kalan pizza</div>
                 <div class="preview-card-foot">
-                  <span class="preview-author">Yazan: Mert</span>
-                  <span class="preview-voters">Kaan, Selin seçti</span>
+                  <span>Yazan: Mert</span>
+                  <span class="preview-voters">Kaan ve Selin düştü</span>
                 </div>
               </div>
 
-              <div class="preview-card is-real">
+              <div class="paper-card preview-card is-real-paper has-stamp">
+                <span class="ink-stamp stamp-real" aria-hidden="true">GERÇEK</span>
                 <div class="preview-card-head">
-                  <span class="card-index">02</span>
-                  <span class="status-tag tag-real">Gerçek cevap</span>
+                  <span class="paper-index">02</span>
+                  <span class="paper-tag paper-tag-real">Doğru cevap</span>
                 </div>
                 <div class="preview-card-text">soğuk su</div>
                 <div class="preview-card-foot">
-                  <span class="preview-author">Yazan: Ece</span>
+                  <span>Yazan: Ece</span>
                   <span class="preview-voters">Deniz bildi</span>
                 </div>
               </div>
 
-              <div class="preview-card">
+              <div class="paper-card preview-card">
                 <div class="preview-card-head">
-                  <span class="card-index">03</span>
-                  <span class="status-tag tag-muted">Blöf</span>
+                  <span class="paper-index">03</span>
+                  <span class="paper-tag">Blöf</span>
                 </div>
                 <div class="preview-card-text">çikolatalı süt</div>
                 <div class="preview-card-foot">
-                  <span class="preview-author">Yazan: Kaan</span>
-                  <span class="preview-voters">Kimse seçmedi</span>
+                  <span>Yazan: Kaan</span>
+                  <span>Kimse seçmedi</span>
                 </div>
               </div>
             </div>
 
-            <div class="preview-verdict">
-              <span class="verdict-dot"></span>
-              <span>Mert iki arkadaşını tufaya düşürdü</span>
-              <span class="mono-meta">+1000 puan</span>
+            <div class="preview-foot-note">
+              Doğruyu yazanı sistem engeller, tüm cevaplar küçük harfe çevrilir. Doğruya +1000, her tufaya +500 puan.
             </div>
           </div>
         </aside>
-      </div>
-
-      <div class="rules-strip">
-        <div class="rule-item">
-          <span class="card-index">01</span>
-          <div>
-            <h3>Herkes aynı anda yazar</h3>
-            <p>Hedef oyuncu gerçek cevabı, diğerleri onun yazabileceği inandırıcı yalanları gönderir.</p>
-          </div>
-        </div>
-        <div class="rule-item">
-          <span class="card-index">02</span>
-          <div>
-            <h3>Doğruyu uydurmak yasak</h3>
-            <p>Gerçek cevabı tutturursan sistem kabul etmez, farklı bir yalan ister. Tüm cevaplar küçük harfe çevrilir.</p>
-          </div>
-        </div>
-        <div class="rule-item">
-          <span class="card-index">03</span>
-          <div>
-            <h3>Gerçeği bul, tufaya düşür</h3>
-            <p>Doğru cevabı bilene +1000, arkadaşını kendi yalanına çekene kişi başı +500 puan yazılır.</p>
-          </div>
-        </div>
       </div>
     </section>
 
@@ -279,7 +258,7 @@
 
       <div class="play-grid">
         <div class="play-main">
-          <div class="question-panel panel">
+          <div class="paper-card question-paper">
             <div class="target-row" id="writing-target-pill"></div>
             <h2 class="question-text" id="writing-question-text"></h2>
           </div>
@@ -309,7 +288,7 @@
             <div class="locked-box hidden" id="writing-locked-box">
               <div class="locked-head">
                 <span class="status-dot dot-positive"></span>
-                <span>Cevabın kilitlendi</span>
+                <span>Cevabın masaya kondu</span>
               </div>
               <p class="locked-answer" id="writing-locked-answer"></p>
               <p class="locked-sub">Diğer oyuncular bekleniyor</p>
@@ -334,7 +313,7 @@
 
       <div class="play-grid">
         <div class="play-main">
-          <div class="question-panel panel">
+          <div class="paper-card question-paper">
             <div class="target-row" id="voting-target-pill"></div>
             <h2 class="question-text" id="voting-question-text"></h2>
           </div>
@@ -420,6 +399,7 @@
 
   <script src="/config.js"></script>
   <script src="/vendor/socket.io.min.js"></script>
+  <script src="/avatars.js"></script>
   <script src="/audio.js"></script>
   <script src="/app.js"></script>
 </body>

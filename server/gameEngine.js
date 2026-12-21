@@ -9,13 +9,26 @@ const POINTS_TARGET_KNOWN = 250;
 const MIN_PLAYERS = 3;
 const MAX_PLAYERS = 12;
 
-const AVATARS = ['amber', 'terracotta', 'sage', 'slate', 'ochre', 'plum', 'teal', 'sand'];
+const AVATARS = [
+  'fox',
+  'cat',
+  'frog',
+  'owl',
+  'bear',
+  'ghost',
+  'alien',
+  'bot',
+  'detective',
+  'shades',
+  'cactus',
+  'octopus',
+];
 const BOT_PROFILES = [
-  { name: 'Kaan (Bot)', avatar: 'terracotta' },
-  { name: 'Zeynep (Bot)', avatar: 'sage' },
-  { name: 'Mert (Bot)', avatar: 'slate' },
-  { name: 'Selin (Bot)', avatar: 'plum' },
-  { name: 'Emir (Bot)', avatar: 'teal' },
+  { name: 'Kaan (Bot)', avatar: 'fox' },
+  { name: 'Zeynep (Bot)', avatar: 'cat' },
+  { name: 'Mert (Bot)', avatar: 'frog' },
+  { name: 'Selin (Bot)', avatar: 'owl' },
+  { name: 'Emir (Bot)', avatar: 'bear' },
 ];
 
 const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -503,7 +516,7 @@ class GameEngine {
         isReal: false,
         authorId: blufferId,
         authorName: author ? author.name : 'Oyuncu',
-        authorAvatar: author ? author.avatar : 'slate',
+        authorAvatar: author ? author.avatar : 'ghost',
       });
     }
 
@@ -521,7 +534,7 @@ class GameEngine {
             isReal: false,
             authorId: null,
             authorName: 'TUFA sistemi',
-            authorAvatar: 'ochre',
+            authorAvatar: 'bot',
           });
           added += 1;
           if (added >= 2) break;
