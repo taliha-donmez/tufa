@@ -422,7 +422,7 @@ const QUESTIONS = [
     id: 'q70',
     template: '{NAME_IN} son zamanlarda en çok dinlediği müzik türü nedir?',
     placeholder: 'Örn: Türkçe Rock',
-    botAnswers: ['Türkçe Rock', 'Rap / Hip-Hop', '90\'lar Pop', 'Indie', 'Elektronik', 'Arabesk'],
+    botAnswers: ['Türkçe Rock', 'Rap / Hip-Hop', '90\'lar Pop', 'indie', 'Elektronik', 'Arabesk'],
   },
   {
     id: 'q71',

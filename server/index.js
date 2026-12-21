@@ -387,16 +387,35 @@ io.on('connection', (socket) => {
     const room = engine.getRoom(roomCode);
     if (!room) return cb({ ok: false, message: 'Oda bulunamadı.' });
     if (room.hostId !== playerId) return cb({ ok: false, message: 'Sadece oda kurucusu ilerletebilir.' });
-    if (room.phase !== 'reveal') return cb({ ok: false, message: 'Şu an sonraki tura geçilemez.' });
 
-    const next = engine.startNextRound(roomCode);
-    if (!next.ok) return cb(next);
-    cb({ ok: true });
-    broadcastRoomState(next.room);
-    if (!next.finished) {
-      schedulePhaseTimer(next.room);
-      scheduleBotsForWriting(next.room);
+    if (room.phase === 'reveal') {
+      if (room.roundNumber >= room.settings.totalRounds) {
+        const fin = engine.startNextRound(roomCode);
+        if (!fin.ok) return cb(fin);
+        cb({ ok: true });
+        broadcastRoomState(fin.room);
+        return;
+      }
+      const sb = engine.beginScoreboardPhase(roomCode);
+      if (!sb.ok) return cb(sb);
+      cb({ ok: true });
+      broadcastRoomState(sb.room);
+      return;
     }
+
+    if (room.phase === 'scoreboard') {
+      const next = engine.startNextRound(roomCode);
+      if (!next.ok) return cb(next);
+      cb({ ok: true });
+      broadcastRoomState(next.room);
+      if (!next.finished) {
+        schedulePhaseTimer(next.room);
+        scheduleBotsForWriting(next.room);
+      }
+      return;
+    }
+
+    return cb({ ok: false, message: 'Şu an sonraki aşamaya geçilemez.' });
   });
 
   socket.on('game:playAgain', (_payload, cb = () => {}) => {

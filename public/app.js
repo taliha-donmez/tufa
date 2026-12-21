@@ -47,6 +47,7 @@
     writing: document.getElementById('screen-writing'),
     voting: document.getElementById('screen-voting'),
     reveal: document.getElementById('screen-reveal'),
+    scoreboard: document.getElementById('screen-scoreboard'),
     finished: document.getElementById('screen-finished'),
   };
 
@@ -107,9 +108,14 @@
     revealRoundLabel: document.getElementById('reveal-round-label'),
     revealQuestionText: document.getElementById('reveal-question-text'),
     revealOptionsList: document.getElementById('reveal-options-list'),
-    revealScoreboard: document.getElementById('reveal-scoreboard'),
     nextRoundBtn: document.getElementById('next-round-btn'),
     revealWaitingHost: document.getElementById('reveal-waiting-host'),
+
+    // Scoreboard
+    midScoreRoundLabel: document.getElementById('mid-score-round-label'),
+    midScoreboard: document.getElementById('mid-scoreboard'),
+    scoreboardNextBtn: document.getElementById('scoreboard-next-btn'),
+    scoreboardWaitingHost: document.getElementById('scoreboard-waiting-host'),
 
     // Finished
     finishWinnerSub: document.getElementById('finish-winner-sub'),
@@ -448,13 +454,16 @@
     });
   });
 
-  // --- Reveal / Finish Handlers ---
-  els.nextRoundBtn.addEventListener('click', () => {
+  // --- Reveal / Scoreboard / Finish Handlers ---
+  function advanceRound() {
     sound.pop();
     socket.emit('round:next', {}, (res) => {
       if (!res?.ok) showToast(res?.message || 'İlerlenemedi', 'error');
     });
-  });
+  }
+
+  els.nextRoundBtn.addEventListener('click', advanceRound);
+  els.scoreboardNextBtn.addEventListener('click', advanceRound);
 
   els.playAgainBtn.addEventListener('click', () => {
     sound.pop();
@@ -648,14 +657,16 @@
     const canRevealNow = Boolean(r.allVoted) && (r.isTarget || state.isHost);
     els.targetRevealBtn.classList.toggle('hidden', !canRevealNow);
 
+    const oddCount = r.options.length % 2 === 1;
     els.votingOptionsGrid.innerHTML = r.options
       .map((opt, idx) => {
         const isSelected = r.myVoteOptionId === opt.id;
         const disabled = r.isTarget || Boolean(r.myVoteOptionId) || opt.isMine;
+        const spanFull = oddCount && idx === r.options.length - 1;
         return `
           <button
             type="button"
-            class="option-card ${isSelected ? 'selected' : ''} ${opt.isMine ? 'is-mine' : ''}"
+            class="option-card ${isSelected ? 'selected' : ''} ${opt.isMine ? 'is-mine' : ''} ${spanFull ? 'span-full' : ''}"
             data-option-id="${opt.id}"
             ${disabled ? 'disabled' : ''}
           >
@@ -665,7 +676,7 @@
               ${isSelected ? '<span class="paper-tag paper-tag-real">Seçimin</span>' : ''}
             </div>
             <span class="option-text">${escapeHtml(opt.text)}</span>
-            ${opt.isMine ? '<span class="option-note">Kendi yalanın seçilemez</span>' : ''}
+            ${opt.isMine ? '<span class="option-note">Seçilemez</span>' : ''}
           </button>
         `;
       })
@@ -741,20 +752,21 @@
     els.revealRoundLabel.textContent = `Soru ${pad2(r.number)} / ${pad2(state.totalRounds)}`;
     els.revealQuestionText.textContent = r.questionText;
 
+    const oddReveal = r.options.length % 2 === 1;
     els.revealOptionsList.innerHTML = r.options
       .map((opt, idx) => {
         const hasVictims = !opt.isReal && opt.voters.length > 0;
+        const spanFull = oddReveal && idx === r.options.length - 1;
         const stampHtml = opt.isReal
-          ? '<span class="ink-stamp stamp-real" aria-hidden="true">GERÇEK</span>'
+          ? '<span class="inline-stamp stamp-real" aria-hidden="true">GERÇEK</span>'
           : hasVictims
-          ? '<span class="ink-stamp stamp-tufa" aria-hidden="true">TUFA</span>'
-          : '';
-
-        const tagHtml = opt.isReal
-          ? '<span class="paper-tag paper-tag-real">Doğru cevap</span>'
-          : hasVictims
-          ? `<span class="paper-tag paper-tag-tufa">+${opt.voters.length * 500} puan</span>`
+          ? '<span class="inline-stamp stamp-tufa" aria-hidden="true">TUFA</span>'
           : '<span class="paper-tag">Blöf</span>';
+
+        const pointsTag =
+          !opt.isReal && hasVictims
+            ? `<span class="paper-tag paper-tag-tufa">+${opt.voters.length * 500}</span>`
+            : '';
 
         const voterHtml =
           opt.voters.length > 0
@@ -764,20 +776,22 @@
                     `<span class="voter-tag">${renderAvatar(voter.avatar, 'sm')} ${escapeHtml(voter.name)}</span>`
                 )
                 .join('')
-            : '<span class="paper-index">Kimse seçmedi</span>';
+            : '<span class="paper-index">0 oy</span>';
 
         return `
-          <div class="paper-card reveal-card ${opt.isReal ? 'is-real' : ''} ${hasVictims ? 'has-victims' : ''}">
-            ${stampHtml}
+          <div class="paper-card reveal-card ${opt.isReal ? 'is-real' : ''} ${hasVictims ? 'has-victims' : ''} ${spanFull ? 'span-full' : ''}">
             <div class="reveal-card-top">
-              <span class="paper-index">${pad2(idx + 1)}</span>
-              ${tagHtml}
+              <div class="reveal-card-top-left">
+                <span class="paper-index">${pad2(idx + 1)}</span>
+                ${pointsTag}
+              </div>
+              ${stampHtml}
             </div>
             <div class="reveal-answer-text">${escapeHtml(opt.text)}</div>
             <div class="reveal-card-meta">
               <span class="author-inline">
                 ${renderAvatar(opt.authorAvatar, 'sm')}
-                <span>Yazan: ${escapeHtml(opt.authorName)}</span>
+                <span>${escapeHtml(opt.authorName)}</span>
               </span>
               <div class="voter-pills">${voterHtml}</div>
             </div>
@@ -786,11 +800,47 @@
       })
       .join('');
 
-    renderScoreboard(els.revealScoreboard, state.players, state.selfId, r.roundPoints);
-
     els.nextRoundBtn.classList.toggle('hidden', !state.isHost);
-    els.nextRoundBtn.textContent = r.isLastRound ? 'Final sonuçlarını gör' : 'Sonraki soruya geç';
+    els.nextRoundBtn.textContent = r.isLastRound ? 'Final sonuçlarını gör' : 'Puan durumunu gör';
     els.revealWaitingHost.classList.toggle('hidden', state.isHost);
+    els.revealWaitingHost.textContent = r.isLastRound
+      ? 'Oda kurucusunun final sonuçlarını açması bekleniyor'
+      : 'Oda kurucusunun puan durumuna geçmesi bekleniyor';
+  }
+
+  function renderScoreboardScreen(state) {
+    const r = state.round;
+    els.midScoreRoundLabel.textContent = `Soru ${pad2(r.number)} / ${pad2(state.totalRounds)} tamamlandı`;
+
+    const maxScore = Math.max(1, ...state.players.map((p) => p.score));
+    els.midScoreboard.innerHTML = state.players
+      .map((p, idx) => {
+        const delta = r.roundPoints ? r.roundPoints[p.id] || 0 : 0;
+        const ratio = Math.max(0.04, p.score / maxScore);
+        return `
+          <div class="score-row ${p.id === state.selfId ? 'is-self' : ''}">
+            <div class="score-row-main">
+              <div class="score-left">
+                <span class="rank-num">${pad2(idx + 1)}</span>
+                ${renderAvatar(p.avatar, 'sm')}
+                <span class="player-name">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="score-right">
+                ${delta > 0 ? `<span class="round-delta">+${delta}</span>` : ''}
+                <span class="score-val">${p.score}</span>
+              </div>
+            </div>
+            <div class="score-bar-track">
+              <div class="score-bar-fill" style="transform: scaleX(${ratio.toFixed(3)})"></div>
+            </div>
+          </div>
+        `;
+      })
+      .join('');
+
+    els.scoreboardNextBtn.classList.toggle('hidden', !state.isHost);
+    els.scoreboardNextBtn.textContent = r.isLastRound ? 'Final sonuçlarını gör' : 'Sonraki soruya geç';
+    els.scoreboardWaitingHost.classList.toggle('hidden', state.isHost);
   }
 
   function renderFinished(state, isNewPhase) {
@@ -889,6 +939,7 @@
     if (state.phase === 'writing') renderWriting(state, isNewPhase);
     if (state.phase === 'voting') renderVoting(state);
     if (state.phase === 'reveal') renderReveal(state, isNewPhase);
+    if (state.phase === 'scoreboard') renderScoreboardScreen(state);
     if (state.phase === 'finished') renderFinished(state, isNewPhase);
   }
 

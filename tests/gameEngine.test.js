@@ -207,6 +207,11 @@ test('Tüm turlar bittiğinde final ekranı ve ödüller üretilir', () => {
       engine.submitVote(c.room.code, p.id, optId);
     }
     engine.beginRevealPhase(c.room.code);
+    if (r < 5) {
+      const sb = engine.beginScoreboardPhase(c.room.code);
+      assert.strictEqual(sb.ok, true);
+      assert.strictEqual(c.room.phase, 'scoreboard');
+    }
     engine.startNextRound(c.room.code);
   }
 

@@ -727,8 +727,19 @@ class GameEngine {
     };
 
     room.phase = 'reveal';
-    room.phaseEndsAt = null; // Host advances (or auto timer handled in server)
+    room.phaseEndsAt = null; // Host advances to scoreboard
 
+    return { ok: true, room };
+  }
+
+  beginScoreboardPhase(code) {
+    const room = this.getRoom(code);
+    if (!room || room.phase !== 'reveal' || !room.round) {
+      return { ok: false };
+    }
+
+    room.phase = 'scoreboard';
+    room.phaseEndsAt = null;
     return { ok: true, room };
   }
 
@@ -877,6 +888,16 @@ class GameEngine {
         realAnswer: r.realAnswer,
         options: r.revealSummary.options,
         myVerdict: r.revealSummary.personalVerdicts[viewerId] || null,
+        roundPoints: r.revealSummary.roundPoints,
+        isLastRound: room.roundNumber >= room.settings.totalRounds,
+      };
+    }
+
+    if (room.phase === 'scoreboard' && room.round && room.round.revealSummary) {
+      const r = room.round;
+      base.round = {
+        number: r.number,
+        targetName: r.targetName,
         roundPoints: r.revealSummary.roundPoints,
         isLastRound: room.roundNumber >= room.settings.totalRounds,
       };

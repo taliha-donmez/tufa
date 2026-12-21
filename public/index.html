@@ -336,38 +336,46 @@
       </div>
     </section>
 
-    <!-- REVEAL SCREEN -->
+    <!-- REVEAL SCREEN (Verdict + Revealed Cards only, fits without scroll) -->
     <section class="screen hidden" id="screen-reveal">
       <div class="verdict-panel" id="reveal-verdict-banner"></div>
       <div class="bluff-bonus-strip hidden" id="reveal-bluff-bonus"></div>
 
-      <div class="reveal-grid">
-        <div class="reveal-main">
-          <div class="question-compact panel">
-            <span class="mono-meta" id="reveal-round-label"></span>
-            <h3 id="reveal-question-text"></h3>
-          </div>
+      <div class="question-inline">
+        <span class="mono-meta" id="reveal-round-label"></span>
+        <span class="question-inline-text" id="reveal-question-text"></span>
+      </div>
 
-          <div class="reveal-options" id="reveal-options-list"></div>
+      <div class="reveal-options" id="reveal-options-list"></div>
+
+      <div class="reveal-footer">
+        <button class="btn btn-accent btn-block hidden" id="next-round-btn" type="button">
+          Puan durumunu gör
+        </button>
+        <div class="waiting-host-box hidden" id="reveal-waiting-host">
+          Oda kurucusunun puan durumuna geçmesi bekleniyor
+        </div>
+      </div>
+    </section>
+
+    <!-- SCOREBOARD SCREEN (Dedicated screen between Reveal and Next Round) -->
+    <section class="screen hidden" id="screen-scoreboard">
+      <div class="panel scoreboard-screen-panel">
+        <div class="scoreboard-screen-head">
+          <span class="mono-meta" id="mid-score-round-label"></span>
+          <h1 class="scoreboard-screen-title">Puan durumu</h1>
         </div>
 
-        <aside class="reveal-side">
-          <div class="panel">
-            <div class="panel-head">
-              <h2>Puan tablosu</h2>
-            </div>
-            <div class="scoreboard" id="reveal-scoreboard"></div>
-          </div>
+        <div class="scoreboard scoreboard-large" id="mid-scoreboard"></div>
 
-          <div class="reveal-footer">
-            <button class="btn btn-accent btn-block hidden" id="next-round-btn" type="button">
-              Sonraki soruya geç
-            </button>
-            <div class="waiting-host-box hidden" id="reveal-waiting-host">
-              Oda kurucusunun sonraki soruya geçmesi bekleniyor
-            </div>
+        <div class="scoreboard-footer">
+          <button class="btn btn-accent btn-block hidden" id="scoreboard-next-btn" type="button">
+            Sonraki soruya geç
+          </button>
+          <div class="waiting-host-box hidden" id="scoreboard-waiting-host">
+            Oda kurucusunun sonraki soruya geçmesi bekleniyor
           </div>
-        </aside>
+        </div>
       </div>
     </section>
 
